@@ -1,0 +1,27 @@
+name: Imágenes de EDOPro
+# Baja a pics/<id>.jpg la imagen de cada carta de EDOPro (oficiales, anime/manga y las del server de 4RMAss)
+# que todavía no esté aquí. Corre todos los días para sumar las cartas nuevas.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "40 10 * * *"
+permissions:
+  contents: write
+concurrency:
+  group: pics
+  cancel-in-progress: false
+jobs:
+  pics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            tools
+      - name: Bajar imágenes nuevas
+        run: |
+          git config user.name 4RMAss
+          git config user.email 4RMAss@users.noreply.github.com
+          python3 tools/descargar_pics.py
